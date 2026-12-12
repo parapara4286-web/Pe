@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern — a late-night romance</title>
+<meta name="description" content="A cozy late-night romance visual novel set in a bookshop that never quite closes. Three regulars, one night keeper, and the small hours.">
+<meta name="theme-color" content="#08070d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308070d'/%3E%3Cpath d='M32 8v10' stroke='%23e9b878' stroke-width='2'/%3E%3Cpath d='M20 22h24l-4 10H24z' fill='%23e9b878'/%3E%3Ccircle cx='32' cy='41' r='7' fill='%23ffe6bf'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<noscript>
+  <div class="noscript">The Lantern needs JavaScript to light up. Please enable it and reload.</div>
+</noscript>
+<canvas id="ambient" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<div id="app">
+  <header class="topbar">
+    <button class="wordmark" id="homeBtn" type="button">THE LANTERN<span>est. never</span></button>
+    <div class="topbar-right">
+      <span id="nightBadge" class="badge" hidden>Night 1 / 3</span>
+      <button id="soundBtn" class="ghost-btn" type="button" aria-pressed="false">Sound · off</button>
+      <button id="galleryBtn" class="ghost-btn" type="button">Endings</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <!-- TITLE -->
+    <section id="screen-title" class="screen active">
+      <div class="title-wrap">
+        <div class="lamp" aria-hidden="true">
+          <svg viewBox="0 0 140 168" fill="none">
+            <path d="M70 0v33" stroke="#e9b878" stroke-opacity=".5" stroke-width="1.5"/>
+            <path d="M31 39h78l-13 27H44z" fill="#e9b878" fill-opacity=".94"/>
+            <path d="M31 39h78" stroke="#ffe6bf" stroke-opacity=".85" stroke-width="1.6"/>
+            <path d="M44 66h52" stroke="#7a4326" stroke-opacity=".55" stroke-width="1.4"/>
+            <circle cx="70" cy="88" r="38" fill="#ffe6bf" fill-opacity=".1"/>
+            <circle cx="70" cy="88" r="24" fill="#ffe6bf" fill-opacity=".16"/>
+            <path d="M62 79c5-6 11-6 16 0v9c-4 4-12 4-16 0z" fill="#ffe6bf" fill-opacity=".95"/>
+            <path d="M55 100h30" stroke="#e9b878" stroke-opacity=".3" stroke-width="1.4"/>
+            <path d="M70 112v16M48 106l-7 12M92 106l7 12" stroke="#e9b878" stroke-opacity=".28" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="eyebrow">A late-night romance</p>
+        <h1>The Lantern</h1>
+        <p class="lede center">A bookshop that never quite closes. Three regulars who keep the lights on. One night keeper — you.</p>
+        <div class="title-actions">
+          <button id="startBtn" class="primary" type="button">Begin a new story</button>
+          <button id="resumeBtn" class="secondary" type="button" hidden>Continue</button>
+        </div>
+        <div class="cast-strip" id="castStrip"></div>
+        <p class="fineprint">A story about adults, for adults. Intimacy is implied, never explicit.</p>
+      </div>
+    </section>
+
+    <!-- NAME -->
+    <section id="screen-name" class="screen">
+      <div class="panel narrow">
+        <p class="eyebrow">Before we begin</p>
+        <h2>What do they call you?</h2>
+        <p class="lede">Odile left you the keys, the kettle, and a note taped inside the register. The rest is up to the night shift.</p>
+        <form id="nameForm" class="name-form" autocomplete="off">
+          <label class="sr-only" for="nameInput">Your name</label>
+          <input id="nameInput" maxlength="16" placeholder="Rae" spellcheck="false">
+          <button class="primary" type="submit">Take the keys</button>
+        </form>
+        <p class="fineprint">Your name and progress stay on this device.</p>
+      </div>
+    </section>
+
+    <!-- HUB -->
+    <section id="screen-hub" class="screen">
+      <div class="hub-head">
+        <p class="eyebrow" id="hubEyebrow">Night 1 · 12:07 AM</p>
+        <h2 id="hubTitle">Who stays after closing?</h2>
+        <p class="lede" id="hubLede"></p>
+      </div>
+      <div class="card-grid" id="companionGrid"></div>
+      <p class="hub-hint">Each night with someone deepens one of three things: <em>warmth</em>, <em>spark</em>, or <em>depth</em>. Choose what you want to become.</p>
+    </section>
+
+    <!-- SCENE -->
+    <section id="screen-scene" class="screen">
+      <div class="scene-head">
+        <p class="eyebrow" id="sceneEyebrow">Night 1 · The Lantern</p>
+      </div>
+      <div class="scene-body" id="sceneBody">
+        <div class="portrait-col">
+          <div class="portrait" id="scenePortrait"></div>
+          <p class="portrait-meta" id="sceneMeta"></p>
+        </div>
+        <div class="dialogue-col">
+          <div class="speaker" id="speaker"></div>
+          <p class="line" id="line" aria-live="polite"></p>
+          <div class="choices" id="choices"></div>
+          <button id="continueBtn" class="primary next-btn" type="button" hidden>Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOURNAL -->
+    <section id="screen-journal" class="screen">
+      <div class="panel narrow">
+        <p class="eyebrow" id="journalEyebrow">Night 1</p>
+        <h2 id="journalTitle">The lamps dim.</h2>
+        <p class="journal-copy" id="journalCopy"></p>
+        <div id="journalBonds" class="bond-list"></div>
+        <button id="journalNext" class="primary" type="button">Let the night end</button>
+      </div>
+    </section>
+
+    <!-- FINALE -->
+    <section id="screen-finale" class="screen">
+      <div class="hub-head">
+        <p class="eyebrow">The last night · The Festival of Small Things</p>
+        <h2>The lantern is lit.</h2>
+        <p class="lede">One lamp, one table, whoever shows up. The shop closes for repairs tomorrow. Tonight, the city is yours to keep or to give away.</p>
+      </div>
+      <div class="card-grid" id="finaleGrid"></div>
+    </section>
+
+    <!-- ENDING -->
+    <section id="screen-ending" class="screen">
+      <div class="ending-wrap" id="endingWrap">
+        <p class="eyebrow" id="endingKicker">An ending</p>
+        <h2 id="endingTitle"></h2>
+        <p class="ending-sub" id="endingSub"></p>
+        <div class="ending-prose" id="endingProse"></div>
+        <div class="ending-stats" id="endingStats"></div>
+        <div class="ending-actions">
+          <button id="replayBtn" class="primary" type="button">Play again</button>
+          <button id="endingGalleryBtn" class="secondary" type="button">Endings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="screen-gallery" class="screen">
+      <div class="hub-head">
+        <p class="eyebrow">The collection</p>
+        <h2>Endings</h2>
+        <p class="lede" id="galleryLede">Some nights go one way. Some go another.</p>
+      </div>
+      <div id="galleryGroups"></div>
+      <div class="gallery-foot">
+        <button id="galleryBack" class="secondary" type="button">Back</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>The Lantern · a small game about the small hours</span>
+    <span id="footCount" class="foot-count"></span>
+  </footer>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
